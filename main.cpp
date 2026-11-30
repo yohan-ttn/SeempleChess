@@ -1,5 +1,4 @@
 #include <iostream>
-#include "Bitboard.hpp"
 #include "Chessboard.hpp"
 
 int main() {

@@ -46,7 +46,7 @@ void Chessboard::printChessboard() {
             char symbol = '.';
 
             for (int piece = 0; piece < 12; ++piece) {
-                if (pieceType[piece].is_one(sq)) {
+                if (is_one(pieceType[piece], sq)) {
                     symbol = pieceSymbols[piece];
                     break;
                 }

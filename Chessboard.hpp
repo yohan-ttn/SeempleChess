@@ -1,5 +1,7 @@
 #pragma once
+
 #include "Bitboard.hpp"
+#include "Move.hpp"
 
 class Chessboard 
 {
@@ -17,4 +19,11 @@ class Chessboard
 
     // toggles whiteToMove
     void toggleToMove();
+
+    /*
+   Make move :  
+    */
+    void makeMove(Move m) {
+
+    }
 };

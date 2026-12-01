@@ -20,10 +20,8 @@ class Chessboard
     // toggles whiteToMove
     void toggleToMove();
 
-    /*
-   Make move :  
-    */
-    void makeMove(Move m) {
+    // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
+    void makeMove(Move m);
 
-    }
+    Bitboard getBitboard(int n);
 };

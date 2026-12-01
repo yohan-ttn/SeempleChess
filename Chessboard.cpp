@@ -1,4 +1,5 @@
 #include "Chessboard.hpp"
+
 #include <iostream>
 
 // makes the ChessBoard into the typical position of a game of chess
@@ -26,6 +27,10 @@ void Chessboard::defaultStartingPosition() {
     // Queens
     pieceType[10] = 0x0000000000000008ULL;
     pieceType[11] = 0x0800000000000000ULL;
+}
+
+Bitboard Chessboard::getBitboard(int n) {
+    return pieceType[n];
 }
 
 // prints the current position of the ChessBoard
@@ -65,4 +70,15 @@ void Chessboard::toggleToMove() {
     } else {
         whiteToMove = true;
     }
+}
+
+void Chessboard::makeMove(Move m) {
+    clear(pieceType[startPieceID(m)], startSq(m));
+    
+    if (endPieceID(m) != 12) {
+        clear(pieceType[endPieceID(m)], endSq(m));
+    }
+
+    set(pieceType[startPieceID(m)], endSq(m));
+    Chessboard::toggleToMove();
 }

@@ -14,7 +14,12 @@ class Chessboard
     uint8_t mailbox[64];
 
     bool whiteToMove;
-    bool possibleEnPassant;
+
+    // col : 0-7 is enough to define square (based on whiteToMove), 8 = no en passant available 
+    uint8_t possibleEnPassant;
+
+    // KQkq
+    uint8_t castlingRights;
     
     // Initializes an empty board
     void emptyBoard();
@@ -37,6 +42,8 @@ class Chessboard
 
     // must be used on an enpty endSquare  
     void movePiece(int startSq, int endSq);
+
+    void updateCastlingRights(int square);
 
     // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
     void makeMove(Move m);

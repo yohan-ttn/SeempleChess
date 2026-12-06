@@ -5,7 +5,8 @@
 
 /*
 D: Départ (start square) ; A: Arrivée (end square) ; m: moving piece type ; o: occupying piece type ; P: promoting piece type
-S: move type  
+S: move type
+Castling move must use king starting square for starting square.  
 DDDDDDAA|AAAAmmmm|ooooPPSS|S0000000
 */
 using Move = uint32_t;

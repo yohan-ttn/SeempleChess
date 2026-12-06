@@ -18,7 +18,8 @@ void Chessboard::defaultStartingPosition() {
     emptyBoard();
 
     whiteToMove = true;
-    possibleEnPassant = false;
+    possibleEnPassant = 0b1000;
+    castlingRights = 0b1111;
 
     const uint8_t firstRow[8] {
         6, 2, 4, 8, 10, 4, 2, 6
@@ -101,14 +102,43 @@ void Chessboard::movePiece(int startSq, int endSq) {
     removePiece(startSq);
 }
 
+// using castling rights KQkq, 1 meaning allowed
+void Chessboard::updateCastlingRights(int square) {
+    switch (square) {
+        case 0:
+            castlingRights &= 0b1011;
+            break;
+
+        case 4:
+            castlingRights &= 0b0011;
+            break;
+
+        case 7:
+            castlingRights &= 0b0111;
+            break;
+
+        case 56:
+            castlingRights &= 0b1110;
+            break;
+
+        case 60:
+            castlingRights &= 0b1100;
+            break;
+
+        case 63:
+            castlingRights &= 0b1101;
+            break;
+    }
+}
+
 void Chessboard::makeMove(Move m) {
     // Extract move features
     int startSquare = startSq(m);
     int endSquare = endSq(m);
     MoveType type = moveType(m);
 
-    possibleEnPassant = false;
-
+    possibleEnPassant = 0b1000;
+ 
     // Move-type specific logic
     switch (type) {
         case MoveType::REGULAR:
@@ -119,7 +149,7 @@ void Chessboard::makeMove(Move m) {
         // cant be a capture
         case MoveType::DOUBLE_PAWN_MOVE:
             movePiece(startSquare, endSquare);
-            possibleEnPassant = true;
+            possibleEnPassant = endSquare % 8;
             break;
 
         case MoveType::KINGSIDE_CASTLING:
@@ -159,6 +189,10 @@ void Chessboard::makeMove(Move m) {
             break;
     }
 
-    // Castling rights update & toggle side to move
+    // Castling rights update
+    updateCastlingRights(startSquare);
+    updateCastlingRights(endSquare);
+
+    // End of move
     toggleToMove();
 }

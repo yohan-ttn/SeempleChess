@@ -102,43 +102,63 @@ void Chessboard::movePiece(int startSq, int endSq) {
 }
 
 void Chessboard::makeMove(Move m) {
-    // 1. Extract move features
+    // Extract move features
     int startSquare = startSq(m);
     int endSquare = endSq(m);
-    int startPiece = startPieceID(m);
-    int endPiece = endPieceID(m);
     MoveType type = moveType(m);
 
-    // 2. Common updates (clocks, clearing startSquare / captured endPiece, resetting enPassantSq)
-    bbPiece[startPiece] = clear(bbPiece[startPiece], startSquare);
+    possibleEnPassant = false;
 
-    // 3. Move-type specific logic & placing arriving piece
+    // Move-type specific logic
     switch (type) {
         case MoveType::REGULAR:
-            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
-            bbPiece[startPiece] = set(bbPiece[startPiece], endSquare);
+            removePiece(endSquare);
+            movePiece(startSquare, endSquare);
             break;
+
+        // cant be a capture
         case MoveType::DOUBLE_PAWN_MOVE:
-            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
-            bbPiece[startPiece] = set(bbPiece[startPiece], endSquare);
+            movePiece(startSquare, endSquare);
             possibleEnPassant = true;
             break;
+
         case MoveType::KINGSIDE_CASTLING:
-            // ...
+            if (whiteToMove) {
+                movePiece(4, 6);
+                movePiece(7, 5);
+            } else {
+                movePiece(4 + 8*7, 6 + 8*7);
+                movePiece(7 + 8*7, 5 + 8*7);
+            }
             break;
+
         case MoveType::QUEENSIDE_CASTLING:
-            // ...
+            if (whiteToMove) {
+                movePiece(4, 2);
+                movePiece(0, 3);
+            } else {
+                movePiece(4 + 8*7, 2 + 8*7);
+                movePiece(0 + 8*7, 3 + 8*7);
+            }
             break;
+
+        // en passant is always a capture
         case MoveType::EN_PASSANT:
-            // ...
+            if (whiteToMove) {
+                removePiece(endSquare - 8);
+            } else {
+                removePiece(endSquare + 8);
+            }
+            movePiece(startSquare, endSquare);
             break;
+
         case MoveType::PROMOTION:
-            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
-            bbPiece[promotingTo(m)] = set(bbPiece[promotingTo(m)], endSquare);
+            removePiece(endSquare);
+            removePiece(startSquare);
+            putPiece(promotingTo(m), endSquare);
             break;
     }
 
-    // 4. Castling rights update & toggle side to move
-
+    // Castling rights update & toggle side to move
     toggleToMove();
 }

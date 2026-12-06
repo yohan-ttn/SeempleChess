@@ -13,9 +13,12 @@ class Chessboard
 
     uint8_t mailbox[64];
 
-    bool whiteToMove = true;
-    bool possibleEnPassant = false;
+    bool whiteToMove;
+    bool possibleEnPassant;
     
+    // Initializes an empty board
+    void emptyBoard();
+
     public:
 
     // makes the ChessBoard into the typical position of a game of chess

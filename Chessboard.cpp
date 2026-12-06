@@ -1,38 +1,36 @@
 #include "Chessboard.hpp"
 
 #include <iostream>
+#include <algorithm>
+#include <iterator>
+
+void Chessboard::emptyBoard() {
+    // Initializes an empty board
+    std::fill(std::begin(bbPiece), std::end(bbPiece), 0ULL); 
+    whitePieces = 0ULL;
+    blackPieces = 0ULL;
+    allPieces = 0ULL; 
+    std::fill(std::begin(mailbox), std::end(mailbox), 12);
+}
 
 // makes the ChessBoard into the typical position of a game of chess
 void Chessboard::defaultStartingPosition() {
-    //white pawns - black pawns
-    bbPiece[0] = 0x000000000000FF00ULL;
-    bbPiece[1] = 0x00FF000000000000ULL;
+    emptyBoard();
 
-    // Knights
-    bbPiece[2] = 0x0000000000000042ULL;
-    bbPiece[3] = 0x4200000000000000ULL;
+    whiteToMove = true;
+    possibleEnPassant = false;
 
-    // Bishops
-    bbPiece[4] = 0x0000000000000024ULL;
-    bbPiece[5] = 0x2400000000000000ULL;
+    const uint8_t firstRow[8] {
+        6, 2, 4, 8, 10, 4, 2, 6
+    };
 
-    // Rooks
-    bbPiece[6] = 0x0000000000000081ULL;
-    bbPiece[7] = 0x8100000000000000ULL;
+    for (int c = 0 ; c <= 7 ; c++) {
+        putPiece(0, c + 8);
+        putPiece(1, c + 8*6);
 
-    // Queens
-    bbPiece[8] = 0x0000000000000008ULL;
-    bbPiece[9] = 0x0800000000000000ULL;
-
-    // Kings
-    bbPiece[10] = 0x0000000000000010ULL;
-    bbPiece[11] = 0x1000000000000000ULL;
-
-    // Void array used to catch the clear(empty) scenarios
-    bbPiece[12] = 0ULL;
-
-    // Ajouter la mailbox
-
+        putPiece(firstRow[c], c);
+        putPiece(firstRow[c] + 1, c + 8*7);
+    }
 }
 
 Bitboard Chessboard::getBitboard(int n) {
@@ -88,7 +86,6 @@ void Chessboard::putPiece(int pieceID, int square) {
     }
     set(allPieces, square);
     mailbox[square] = pieceID;
-
 }
 
 

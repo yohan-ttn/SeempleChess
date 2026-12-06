@@ -2,6 +2,8 @@
 
 #include "Bitboard.hpp"
 #include "Move.hpp"
+#include <string>
+#include <sstream>
 
 class Chessboard 
 {
@@ -26,6 +28,13 @@ class Chessboard
 
     public:
 
+    // returns the bitboard of piece n (0-11), or the empty sentinel (12)
+    Bitboard getBitboard(int n) const;
+
+    Bitboard getWhitePieces() const;
+    Bitboard getBlackPieces() const;
+    Bitboard getAllPieces() const;
+
     // makes the ChessBoard into the typical position of a game of chess
     void defaultStartingPosition();
 
@@ -48,5 +57,5 @@ class Chessboard
     // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
     void makeMove(Move m);
 
-    Bitboard getBitboard(int n);
+    void fromFEN(const std::string& FEN);
 };

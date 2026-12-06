@@ -34,22 +34,34 @@ void Chessboard::defaultStartingPosition() {
     }
 }
 
-Bitboard Chessboard::getBitboard(int n) {
+Bitboard Chessboard::getBitboard(int n) const {
     return bbPiece[n];
 }
 
+Bitboard Chessboard::getWhitePieces() const {
+    return whitePieces;
+}
+
+Bitboard Chessboard::getBlackPieces() const {
+    return blackPieces;
+}
+
+Bitboard Chessboard::getAllPieces() const {
+    return allPieces;
+}
+
+const char pieceSymbols[13] = {
+    'P', 'p', // 0, 1: Pawns
+    'N', 'n', // 2, 3: Knights
+    'B', 'b', // 4, 5: Bishops
+    'R', 'r', // 6, 7: Rooks
+    'Q', 'q', // 8, 9: Queens
+    'K', 'k', // 10, 11: Kings
+    '.'       // 12 : Empty square
+};
+
 // prints the current position of the ChessBoard
 void Chessboard::printChessboard() {
-    const char pieceSymbols[13] = {
-        'P', 'p', // 0, 1: Pawns
-        'N', 'n', // 2, 3: Knights
-        'B', 'b', // 4, 5: Bishops
-        'R', 'r', // 6, 7: Rooks
-        'Q', 'q', // 8, 9: Queens
-        'K', 'k', // 10, 11: Kings
-        '.'       // 12 : Empty square
-    };
-
     for (int rank = 7; rank >= 0; --rank) {
         std::cout << (rank + 1) << "  ";
         for (int c = 0; c <= 7; ++c) {
@@ -195,4 +207,66 @@ void Chessboard::makeMove(Move m) {
 
     // End of move
     toggleToMove();
+}
+
+void Chessboard::fromFEN(const std::string& FEN) {
+    // Extracting FEN features
+    std::istringstream stream(FEN);
+
+    std::string board, trait, castRights, enPassant;
+
+    stream >> board >> trait >> castRights >> enPassant;
+
+    emptyBoard();
+
+    // Setting board position
+    int rank = 7;
+    int file = 0;
+    for (int i = 0; i < board.size(); i++) {
+        if (board[i] == '/') {
+            rank--;
+            file = 0;
+        } else if (std::isdigit(board[i])) {
+            file += board[i] - '0';
+        } else {
+            auto it = std::find(std::begin(pieceSymbols), std::end(pieceSymbols), board[i]);
+
+            if (it != std::end(pieceSymbols)) {
+                int index = static_cast<int>(it - std::begin(pieceSymbols));
+                putPiece(index, file + 8*rank);
+                file++;
+            }            
+        }   
+    }
+
+    // Status variables
+    whiteToMove = (trait == "w");
+
+    castlingRights = 0;
+    
+    if (castRights != "-") {
+        for (int i = 0; i < castRights.size(); i++) {
+            switch (castRights[i]) {
+                case 'K':
+                    castlingRights |= 0b1000;
+                    break;
+                case 'Q':
+                    castlingRights |= 0b0100;
+                    break;
+                case 'k':
+                    castlingRights |= 0b0010;
+                    break;
+                case 'q':
+                    castlingRights |= 0b0001;
+                    break;
+            }
+        } 
+    }
+
+    // (first letter - a) gives the column since ASCII encoding of these letters keeps the right order
+    if (enPassant[0] != '-') {
+        possibleEnPassant = enPassant[0] - 'a';
+    } else {
+        possibleEnPassant = 0b1000;
+    }
 }

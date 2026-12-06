@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 
 /*
 D: Départ (start square) ; A: Arrivée (end square) ; m: moving piece type ; o: occupying piece type ; P: promoting piece type

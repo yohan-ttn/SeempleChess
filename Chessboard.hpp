@@ -5,7 +5,13 @@
 
 class Chessboard 
 {
-    Bitboard bbPiece[13]; //white pawn, black pawn, ... P -> N -> B -> R -> K -> Q    
+    Bitboard bbPiece[13]; //white pawn, black pawn, ... P -> N -> B -> R -> K -> Q
+    
+    Bitboard whitePieces;
+    Bitboard blackPieces;
+    Bitboard allPieces;
+
+    uint8_t mailbox[64];
 
     bool whiteToMove = true;
     bool possibleEnPassant = false;
@@ -20,6 +26,14 @@ class Chessboard
 
     // toggles whiteToMove
     void toggleToMove();
+
+    // must be used on an empty square
+    void putPiece(int pieceID, int square);
+
+    void removePiece(int square);
+
+    // must be used on an enpty endSquare  
+    void movePiece(int startSq, int endSq);
 
     // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
     void makeMove(Move m);

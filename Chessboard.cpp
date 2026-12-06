@@ -30,6 +30,9 @@ void Chessboard::defaultStartingPosition() {
 
     // Void array used to catch the clear(empty) scenarios
     bbPiece[12] = 0ULL;
+
+    // Ajouter la mailbox
+
 }
 
 Bitboard Chessboard::getBitboard(int n) {
@@ -75,6 +78,39 @@ void Chessboard::toggleToMove() {
     }
 }
 
+// must be used on an empty square
+void Chessboard::putPiece(int pieceID, int square) {
+    set(bbPiece[pieceID], square);
+    if (pieceID%2 == 0) {
+        set(whitePieces, square);
+    } else {
+        set(blackPieces, square);
+    }
+    set(allPieces, square);
+    mailbox[square] = pieceID;
+
+}
+
+
+void Chessboard::removePiece(int square) {
+    int pieceID = mailbox[square];
+    clear(bbPiece[pieceID], square);
+    if (pieceID%2 == 0) {
+        clear(whitePieces, square);
+    } else {
+        clear(blackPieces, square);
+    }
+    clear(allPieces, square);
+    mailbox[square] = 12;
+}
+
+// must be used on an empty endSquare
+void Chessboard::movePiece(int startSq, int endSq) {
+    int pieceID = mailbox[startSq];
+    putPiece(pieceID, endSq);
+    removePiece(startSq);
+}
+
 void Chessboard::makeMove(Move m) {
     // 1. Extract move features
     int startSquare = startSq(m);
@@ -113,5 +149,6 @@ void Chessboard::makeMove(Move m) {
     }
 
     // 4. Castling rights update & toggle side to move
-    // ...
+
+    toggleToMove();
 }

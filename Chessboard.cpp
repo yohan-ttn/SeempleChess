@@ -24,7 +24,7 @@ void Chessboard::defaultStartingPosition() {
         6, 2, 4, 8, 10, 4, 2, 6
     };
 
-    for (int c = 0 ; c <= 7 ; c++) {
+    for (int c = 0; c <= 7; c++) {
         putPiece(0, c + 8);
         putPiece(1, c + 8*6);
 
@@ -39,28 +39,21 @@ Bitboard Chessboard::getBitboard(int n) {
 
 // prints the current position of the ChessBoard
 void Chessboard::printChessboard() {
-    const char pieceSymbols[12] = {
+    const char pieceSymbols[13] = {
         'P', 'p', // 0, 1: Pawns
         'N', 'n', // 2, 3: Knights
         'B', 'b', // 4, 5: Bishops
         'R', 'r', // 6, 7: Rooks
         'Q', 'q', // 8, 9: Queens
-        'K', 'k'  // 10, 11: Kings
+        'K', 'k', // 10, 11: Kings
+        '.'       // 12 : Empty square
     };
 
     for (int rank = 7; rank >= 0; --rank) {
         std::cout << (rank + 1) << "  ";
-        for (int file = 0; file < 8; ++file) {
-            int sq = rank * 8 + file;
-            char symbol = '.';
-
-            for (int piece = 0; piece < 12; ++piece) {
-                if (is_one(bbPiece[piece], sq)) {
-                    symbol = pieceSymbols[piece];
-                    break;
-                }
-            }
-
+        for (int c = 0; c <= 7; ++c) {
+            int sq = rank * 8 + c;
+            char symbol = pieceSymbols[mailbox[sq]];
             std::cout << symbol << " ";
         }
         std::cout << "\n";

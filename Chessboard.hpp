@@ -14,6 +14,9 @@ class Chessboard
     Bitboard allPieces;
 
     uint8_t mailbox[64];
+    uint8_t moveNumber;
+    uint8_t halfmoves;
+
 
     bool whiteToMove;
 

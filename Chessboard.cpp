@@ -20,6 +20,8 @@ void Chessboard::defaultStartingPosition() {
     whiteToMove = true;
     possibleEnPassant = 0b1000;
     castlingRights = 0b1111;
+    halfmoves = 0;
+    moveNumber = 0;
 
     const uint8_t firstRow[8] {
         6, 2, 4, 8, 10, 4, 2, 6
@@ -207,6 +209,18 @@ void Chessboard::makeMove(Move m) {
 
     // End of move
     toggleToMove();
+
+    if (endPieceID(m) != 12 and (startPieceID(m) != 0) and (startPieceID(m) !=1)) {
+        halfmoves++;
+    } else {
+        halfmoves = 0;
+    }
+
+    // Increment moveNumber when white and black played
+    if (whiteToMove == false) {
+        moveNumber++;
+    }
+
 }
 
 void Chessboard::fromFEN(const std::string& FEN) {

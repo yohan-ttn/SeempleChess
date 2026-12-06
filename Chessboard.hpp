@@ -4,6 +4,17 @@
 #include "Move.hpp"
 #include <string>
 #include <sstream>
+#include <vector>
+
+struct StateInfo
+{
+    Move m;
+    uint8_t castlingRights;
+    uint8_t possibleEnPassant;
+    uint16_t moveNumber;
+    uint8_t halfmoves;
+};
+
 
 class Chessboard 
 {
@@ -14,9 +25,10 @@ class Chessboard
     Bitboard allPieces;
 
     uint8_t mailbox[64];
-    uint8_t moveNumber;
+    uint16_t moveNumber;
     uint8_t halfmoves;
 
+    std::vector<StateInfo> stateStack;
 
     bool whiteToMove;
 
@@ -28,6 +40,19 @@ class Chessboard
     
     // Initializes an empty board
     void emptyBoard();
+
+    // must be used on an empty square
+    void putPiece(int pieceID, int square);
+
+    void removePiece(int square);
+
+    // must be used on an enpty endSquare  
+    void movePiece(int startSq, int endSq);
+
+    // toggles whiteToMove
+    void toggleToMove();
+
+    void updateCastlingRights(int square);
 
     public:
 
@@ -44,21 +69,11 @@ class Chessboard
     // prints the current position of the ChessBoard
     void printChessboard();
 
-    // toggles whiteToMove
-    void toggleToMove();
-
-    // must be used on an empty square
-    void putPiece(int pieceID, int square);
-
-    void removePiece(int square);
-
-    // must be used on an enpty endSquare  
-    void movePiece(int startSq, int endSq);
-
-    void updateCastlingRights(int square);
-
     // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
     void makeMove(Move m);
+
+    // move is held by stateStack
+    void unmakeMove();
 
     void fromFEN(const std::string& FEN);
 };

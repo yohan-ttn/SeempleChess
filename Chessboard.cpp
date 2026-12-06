@@ -11,6 +11,8 @@ void Chessboard::emptyBoard() {
     blackPieces = 0ULL;
     allPieces = 0ULL; 
     std::fill(std::begin(mailbox), std::end(mailbox), 12);
+
+    stateStack.clear();
 }
 
 // makes the ChessBoard into the typical position of a game of chess
@@ -21,7 +23,7 @@ void Chessboard::defaultStartingPosition() {
     possibleEnPassant = 0b1000;
     castlingRights = 0b1111;
     halfmoves = 0;
-    moveNumber = 0;
+    moveNumber = 1;
 
     const uint8_t firstRow[8] {
         6, 2, 4, 8, 10, 4, 2, 6
@@ -146,6 +148,9 @@ void Chessboard::updateCastlingRights(int square) {
 }
 
 void Chessboard::makeMove(Move m) {
+    // Push state info
+    stateStack.push_back({m, castlingRights, possibleEnPassant, moveNumber, halfmoves});
+
     // Extract move features
     int startSquare = startSq(m);
     int endSquare = endSq(m);
@@ -208,28 +213,99 @@ void Chessboard::makeMove(Move m) {
     updateCastlingRights(endSquare);
 
     // End of move
-    toggleToMove();
-
-    if (endPieceID(m) != 12 and (startPieceID(m) != 0) and (startPieceID(m) !=1)) {
-        halfmoves++;
-    } else {
-        halfmoves = 0;
-    }
-
     // Increment moveNumber when white and black played
     if (whiteToMove == false) {
         moveNumber++;
     }
+    toggleToMove();
 
+    if (endPieceID(m) == 12 and (startPieceID(m) != 0) and (startPieceID(m) !=1)) {
+        halfmoves++;
+    } else {
+        halfmoves = 0;
+    }
 }
+
+
+void Chessboard::unmakeMove() {
+    // Extract move features
+    StateInfo si = stateStack.back();
+    
+    int startSquare = startSq(si.m);
+    int endSquare = endSq(si.m);
+    MoveType type = moveType(si.m);
+    
+    // Restore previous position
+    switch (type) {
+        case MoveType::REGULAR:
+            movePiece(endSquare, startSquare);
+            if (endPieceID(si.m) != 12) {
+                putPiece(endPieceID(si.m), endSquare);
+            }
+            break;
+
+        // cant be a capture
+        case MoveType::DOUBLE_PAWN_MOVE:
+            movePiece(endSquare, startSquare);
+            break;
+
+        case MoveType::KINGSIDE_CASTLING:
+            if (startPieceID(si.m) == 10) {
+                movePiece(6, 4);
+                movePiece(5, 7);
+            } else {
+                movePiece(6 + 8*7, 4 + 8*7);
+                movePiece(5 + 8*7, 7 + 8*7);
+            }
+            break;
+
+        case MoveType::QUEENSIDE_CASTLING:
+            if (startPieceID(si.m) == 10) {
+                movePiece(2, 4);
+                movePiece(3, 0);
+            } else {
+                movePiece(2 + 8*7, 4 + 8*7);
+                movePiece(3 + 8*7, 0 + 8*7);
+            }
+            break;
+
+        // en passant is always a capture
+        case MoveType::EN_PASSANT:
+            movePiece(endSquare, startSquare);
+            if (startPieceID(si.m) == 0) {
+                putPiece(endPieceID(si.m), endSquare - 8);
+            } else {
+                putPiece(endPieceID(si.m), endSquare + 8);
+            }
+            break;
+
+        case MoveType::PROMOTION:
+            removePiece(endSquare);
+            if (endPieceID(si.m) != 12) {
+                putPiece(endPieceID(si.m), endSquare);
+            }
+            putPiece(startPieceID(si.m), startSquare);
+            break;
+    }
+
+    // Return to correct move order and state info
+    castlingRights = si.castlingRights;
+    possibleEnPassant = si.possibleEnPassant;
+    moveNumber = si.moveNumber;
+    halfmoves = si.halfmoves;
+    toggleToMove();
+
+    stateStack.pop_back();
+}
+
 
 void Chessboard::fromFEN(const std::string& FEN) {
     // Extracting FEN features
     std::istringstream stream(FEN);
 
-    std::string board, trait, castRights, enPassant;
+    std::string board, trait, castRights, enPassant, halfm, fullm;
 
-    stream >> board >> trait >> castRights >> enPassant;
+    stream >> board >> trait >> castRights >> enPassant >> halfm >> fullm;
 
     emptyBoard();
 
@@ -283,4 +359,7 @@ void Chessboard::fromFEN(const std::string& FEN) {
     } else {
         possibleEnPassant = 0b1000;
     }
+
+    halfmoves = std::stoi(halfm);
+    moveNumber = std::stoi(fullm);
 }

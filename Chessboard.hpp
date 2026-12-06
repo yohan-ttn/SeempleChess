@@ -5,9 +5,10 @@
 
 class Chessboard 
 {
-    Bitboard pieceType[12]; //white pawn, black pawn, ... P -> N -> B -> R -> K -> Q
+    Bitboard bbPiece[13]; //white pawn, black pawn, ... P -> N -> B -> R -> K -> Q    
 
     bool whiteToMove = true;
+    bool possibleEnPassant = false;
     
     public:
 

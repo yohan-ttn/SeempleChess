@@ -1,4 +1,5 @@
 #include "Chessboard.hpp"
+#include <iostream>
 
 int main() {
     Chessboard currentBoard;
@@ -6,7 +7,7 @@ int main() {
     currentBoard.defaultStartingPosition();
     currentBoard.printChessboard();
 
-    Move e2e4 = 0b00110001110000001100001010000000;
+    Move e2e4 = 0b00110001110000001100000010000000;
 
     currentBoard.makeMove(e2e4);
 

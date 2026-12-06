@@ -5,32 +5,35 @@
 // makes the ChessBoard into the typical position of a game of chess
 void Chessboard::defaultStartingPosition() {
     //white pawns - black pawns
-    pieceType[0] = 0x000000000000FF00ULL;
-    pieceType[1] = 0x00FF000000000000ULL;
+    bbPiece[0] = 0x000000000000FF00ULL;
+    bbPiece[1] = 0x00FF000000000000ULL;
 
     // Knights
-    pieceType[2] = 0x0000000000000042ULL;
-    pieceType[3] = 0x4200000000000000ULL;
+    bbPiece[2] = 0x0000000000000042ULL;
+    bbPiece[3] = 0x4200000000000000ULL;
 
     // Bishops
-    pieceType[4] = 0x0000000000000024ULL;
-    pieceType[5] = 0x2400000000000000ULL;
+    bbPiece[4] = 0x0000000000000024ULL;
+    bbPiece[5] = 0x2400000000000000ULL;
 
     // Rooks
-    pieceType[6] = 0x0000000000000081ULL;
-    pieceType[7] = 0x8100000000000000ULL;
-
-    // Kings
-    pieceType[8] = 0x0000000000000010ULL;
-    pieceType[9] = 0x1000000000000000ULL;
+    bbPiece[6] = 0x0000000000000081ULL;
+    bbPiece[7] = 0x8100000000000000ULL;
 
     // Queens
-    pieceType[10] = 0x0000000000000008ULL;
-    pieceType[11] = 0x0800000000000000ULL;
+    bbPiece[8] = 0x0000000000000008ULL;
+    bbPiece[9] = 0x0800000000000000ULL;
+
+    // Kings
+    bbPiece[10] = 0x0000000000000010ULL;
+    bbPiece[11] = 0x1000000000000000ULL;
+
+    // Void array used to catch the clear(empty) scenarios
+    bbPiece[12] = 0ULL;
 }
 
 Bitboard Chessboard::getBitboard(int n) {
-    return pieceType[n];
+    return bbPiece[n];
 }
 
 // prints the current position of the ChessBoard
@@ -40,8 +43,8 @@ void Chessboard::printChessboard() {
         'N', 'n', // 2, 3: Knights
         'B', 'b', // 4, 5: Bishops
         'R', 'r', // 6, 7: Rooks
-        'K', 'k', // 8, 9: Kings
-        'Q', 'q'  // 10, 11: Queens
+        'Q', 'q', // 8, 9: Queens
+        'K', 'k'  // 10, 11: Kings
     };
 
     for (int rank = 7; rank >= 0; --rank) {
@@ -51,7 +54,7 @@ void Chessboard::printChessboard() {
             char symbol = '.';
 
             for (int piece = 0; piece < 12; ++piece) {
-                if (is_one(pieceType[piece], sq)) {
+                if (is_one(bbPiece[piece], sq)) {
                     symbol = pieceSymbols[piece];
                     break;
                 }
@@ -73,12 +76,42 @@ void Chessboard::toggleToMove() {
 }
 
 void Chessboard::makeMove(Move m) {
-    clear(pieceType[startPieceID(m)], startSq(m));
-    
-    if (endPieceID(m) != 12) {
-        clear(pieceType[endPieceID(m)], endSq(m));
+    // 1. Extract move features
+    int startSquare = startSq(m);
+    int endSquare = endSq(m);
+    int startPiece = startPieceID(m);
+    int endPiece = endPieceID(m);
+    MoveType type = moveType(m);
+
+    // 2. Common updates (clocks, clearing startSquare / captured endPiece, resetting enPassantSq)
+    bbPiece[startPiece] = clear(bbPiece[startPiece], startSquare);
+
+    // 3. Move-type specific logic & placing arriving piece
+    switch (type) {
+        case MoveType::REGULAR:
+            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
+            bbPiece[startPiece] = set(bbPiece[startPiece], endSquare);
+            break;
+        case MoveType::DOUBLE_PAWN_MOVE:
+            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
+            bbPiece[startPiece] = set(bbPiece[startPiece], endSquare);
+            possibleEnPassant = true;
+            break;
+        case MoveType::KINGSIDE_CASTLING:
+            // ...
+            break;
+        case MoveType::QUEENSIDE_CASTLING:
+            // ...
+            break;
+        case MoveType::EN_PASSANT:
+            // ...
+            break;
+        case MoveType::PROMOTION:
+            bbPiece[endPiece] = clear(bbPiece[endPiece], endSquare);
+            bbPiece[promotingTo(m)] = set(bbPiece[promotingTo(m)], endSquare);
+            break;
     }
 
-    set(pieceType[startPieceID(m)], endSq(m));
-    Chessboard::toggleToMove();
+    // 4. Castling rights update & toggle side to move
+    // ...
 }

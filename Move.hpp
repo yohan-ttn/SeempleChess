@@ -4,12 +4,8 @@
 #include <string>
 
 /*
-A Move is a uint32_t. We use the first 6 bits (2^6 = 64 and we only have to deal with 64 squares) to hold info for the 
-departing square, the 6 following for the arriving square.
-Move also holds the value of the moving piece type (12 possible so 4 more bits) and 4bits arriving piece type (13 including empty).
-2 bits hold the choice for a promotion 4 possible choices (N B R Q), knowing mmmm.
-Finally, 3 special bits can allow to keep track of : 
-0 regular, 1 capture, 2 kingside_castling, 3 queenside_castling, 4 en-passant, 5 double jump from a pawn, 6 promotion.
+D: Départ (start square) ; A: Arrivée (end square) ; m: moving piece type ; o: occupying piece type ; P: promoting piece type
+S: move type  
 DDDDDDAA|AAAAmmmm|ooooPPSS|S0000000
 */
 using Move = uint32_t;
@@ -34,34 +30,31 @@ inline int endPieceID(Move m) {
     return pieceID;
 }
 
-inline std::string moveType(Move m) {
-    int typeID = (m >> 7) & 7ULL;
-    std::string type;
+inline int promotingTo(Move m) {
+    // 0: Knight ; 1: Bishop ; 2: Rook ; 3: Queen 
+    int promID = (m >> 10) & 3ULL;
 
-    switch (typeID) {
-        case 0:
-            type = "REGULAR";
-            break;
-        case 1:
-            type = "CAPTURE";
-            break;
-        case 2:
-            type = "KINGSIDE_CASTLING";
-            break;
-        case 3:
-            type = "QUEENSIDE_CASTLING";
-            break;
-        case 4:
-            type = "EN-PASSANT";
-            break;
-        case 5:
-            type = "DOUBLE_PAWN_MOVE";
-            break;
-        case 6: 
-            type = "PROMOTION";
-            break;
-        default:
-            return "error";
+    // in case the pawn was white, promote to a white piece
+    if (startPieceID(m) == 0) {
+        // 0 1 2 3 -> 2 4 6 8 (for the white pieces)
+        promID = (promID + 1)*2;
+
+    } else {
+        // 0 1 2 3 -> 3 5 7 9 (for the black pieces)
+        promID = (promID + 1)*2 + 1;
     }
-    return type;
+    return promID;
+}
+
+enum class MoveType : uint8_t {
+    REGULAR = 0,
+    DOUBLE_PAWN_MOVE = 1,
+    KINGSIDE_CASTLING = 2,
+    QUEENSIDE_CASTLING = 3,
+    EN_PASSANT = 4,
+    PROMOTION = 5
+};
+
+inline MoveType moveType(Move m) {
+    return static_cast<MoveType>((m >> 7) & 0x7);
 }

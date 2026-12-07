@@ -1,10 +1,9 @@
-#include <iostream>
 #include "Chessboard.hpp"
 
 int main() {
     Chessboard currentBoard;
-    currentBoard.defaultStartingPosition();
 
+    currentBoard.defaultStartingPosition();
     currentBoard.printChessboard();
 
     return 0;

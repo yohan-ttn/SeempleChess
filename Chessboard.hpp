@@ -76,4 +76,7 @@ class Chessboard
     void unmakeMove();
 
     void fromFEN(const std::string& FEN);
+
+    // Outputs the FEN of the current position
+    std::string toFEN();
 };

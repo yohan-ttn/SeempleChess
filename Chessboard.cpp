@@ -363,3 +363,102 @@ void Chessboard::fromFEN(const std::string& FEN) {
     halfmoves = std::stoi(halfm);
     moveNumber = std::stoi(fullm);
 }
+
+std::string Chessboard::toFEN() {
+    // Board
+    std::string board;
+    int rank = 7;
+    while (rank >= 0) {
+        int file = 0;
+        int emptyCount = 0;
+        while (file < 8) {
+            if (mailbox[8*rank+file] < 12) {
+                if (emptyCount != 0) {
+                    board += std::to_string(emptyCount);
+                    emptyCount = 0;
+                }
+                board += pieceSymbols[mailbox[8*rank+file]];
+            } else {
+                emptyCount++;
+            }
+            file++;
+        }
+        if (emptyCount != 0) {
+            board += std::to_string(emptyCount);
+        }
+        board += "/";
+        rank--;
+    }
+    board.pop_back();
+
+    // Other features
+    std::string trait;
+    if (whiteToMove) {
+        trait = "w";
+    } else {
+        trait = "b";
+    }
+
+    // to review
+    std::string castRights = "";
+    if (((castlingRights >> 3) & 1) == 1) {
+        castRights += "K";
+    } 
+    if (((castlingRights >> 2) & 1) == 1) {
+        castRights += "Q";
+    } 
+    if (((castlingRights >> 1) & 1) == 1) {
+        castRights += "k";
+    } 
+    if ((castlingRights & 1) == 1) {
+        castRights += "q";
+    }
+    if (castlingRights == 0) {
+        castRights = "-";
+    }
+
+    // to review
+    std::string enPassant;
+    switch (possibleEnPassant) {
+        case 0:
+            enPassant = "a";
+            break;
+        case 1:
+            enPassant = "b";
+            break;
+        case 2:
+            enPassant = "c";
+            break;
+        case 3:
+            enPassant = "d";
+            break;
+        case 4:
+            enPassant = "e";
+            break;
+        case 5:
+            enPassant = "f";
+            break;
+        case 6:
+            enPassant = "g";
+            break;
+        case 7:
+            enPassant = "h";
+            break;
+        case 8:
+            enPassant = "-";
+            break;
+    }
+    if (possibleEnPassant != 8) {
+        if (whiteToMove) {
+            enPassant += "6";  
+        } else {
+            enPassant += "3";
+        }
+    }
+
+    std::string halfm = std::to_string(halfmoves);
+
+    std::string fullm = std::to_string(moveNumber);
+
+    return board + " " + trait + " " + castRights + " " + enPassant + " " + halfm + " " + fullm;
+}

@@ -1,4 +1,5 @@
 #include "Chessboard.hpp"
+#include "MoveGen.hpp"
 
 int main() {
     Chessboard currentBoard;

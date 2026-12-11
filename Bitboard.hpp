@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <cstdint>
+#include <array>
 
 using Bitboard = uint64_t;
 
@@ -91,3 +92,5 @@ constexpr Bitboard southWest(Bitboard bb) {
 constexpr Bitboard northWest(Bitboard bb) {
     return north(west(bb));
 }
+
+constexpr std::array<Bitboard (*)(Bitboard), 8> shift = {north, northEast, east, southEast, south, southWest, west, northWest};

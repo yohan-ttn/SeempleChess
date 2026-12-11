@@ -70,10 +70,14 @@ class Chessboard
     void printChessboard();
 
     // responsible for the necessary operations of setting and clearing bitboard bits of relevant squares
-    void makeMove(Move m);
+    bool makeMove(Move m);
 
     // move is held by stateStack
     void unmakeMove();
+
+    bool isSquareAttacked(int sq);
+
+    bool inCheck();
 
     void fromFEN(const std::string& FEN);
 

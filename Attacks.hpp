@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Bitboard.hpp"
-#include "Chessboard.hpp"
 #include <array>
 #include <bit>
 

@@ -1,8 +1,13 @@
 #include "Chessboard.hpp"
+#include "Attacks.hpp"
 
 #include <iostream>
 #include <algorithm>
 #include <iterator>
+#include <bit>
+#include <sstream>
+#include <string>
+#include <cctype> 
 
 void Chessboard::emptyBoard() {
     // Initializes an empty board
@@ -79,11 +84,7 @@ void Chessboard::printChessboard() {
 }
 
 void Chessboard::toggleToMove() {
-    if (whiteToMove) {
-        whiteToMove = false;
-    } else {
-        whiteToMove = true;
-    }
+    whiteToMove = !whiteToMove;
 }
 
 // must be used on an empty square
@@ -147,7 +148,7 @@ void Chessboard::updateCastlingRights(int square) {
     }
 }
 
-void Chessboard::makeMove(Move m) {
+bool Chessboard::makeMove(Move m) {
     // Push state info
     stateStack.push_back({m, castlingRights, possibleEnPassant, moveNumber, halfmoves});
 
@@ -217,6 +218,15 @@ void Chessboard::makeMove(Move m) {
     if (whiteToMove == false) {
         moveNumber++;
     }
+
+    // Legality check still with whiteToMove
+    if (inCheck()) {
+        toggleToMove();
+        unmakeMove();
+        return false;
+    }
+
+
     toggleToMove();
 
     if (endPieceID(m) == 12 and (startPieceID(m) != 0) and (startPieceID(m) !=1)) {
@@ -224,6 +234,8 @@ void Chessboard::makeMove(Move m) {
     } else {
         halfmoves = 0;
     }
+
+    return true;
 }
 
 
@@ -298,6 +310,63 @@ void Chessboard::unmakeMove() {
     stateStack.pop_back();
 }
 
+
+bool Chessboard::isSquareAttacked(int sq) {
+    if (whiteToMove) {
+        if ((Attacks::pawnAttacks[0][sq] & bbPiece[1]) != 0) {
+            return true;
+        }
+        if ((Attacks::knightAttacks[sq] & bbPiece[3]) != 0) {
+            return true;
+        }
+        if ((Attacks::getBishopsAttacks(allPieces, sq) & bbPiece[5]) != 0) {
+            return true;
+        }
+        if ((Attacks::getRookAttacks(allPieces, sq) & bbPiece[7]) != 0) {
+            return true;
+        }
+        if ((Attacks::getQueenAttacks(allPieces, sq) & bbPiece[9]) != 0) {
+            return true;
+        }
+        if ((Attacks::kingAttacks[sq] & bbPiece[11]) != 0) {
+            return true;
+        } else {
+            return false;
+        }
+    } else {
+        if ((Attacks::pawnAttacks[1][sq] & bbPiece[0]) != 0) {
+            return true;
+        }
+        if ((Attacks::knightAttacks[sq] & bbPiece[2]) != 0) {
+            return true;
+        }
+        if ((Attacks::getBishopsAttacks(allPieces, sq) & bbPiece[4]) != 0) {
+            return true;
+        }
+        if ((Attacks::getRookAttacks(allPieces, sq) & bbPiece[6]) != 0) {
+            return true;
+        }
+        if ((Attacks::getQueenAttacks(allPieces, sq) & bbPiece[8]) != 0) {
+            return true;
+        }
+        if ((Attacks::kingAttacks[sq] & bbPiece[10]) != 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+
+
+bool Chessboard::inCheck() {
+    int sq;
+    if (whiteToMove) {
+        sq = std::countr_zero(bbPiece[10]);
+    } else {
+        sq = 63 - std::countl_zero(bbPiece[11]);
+    }
+    return isSquareAttacked(sq);
+}
 
 void Chessboard::fromFEN(const std::string& FEN) {
     // Extracting FEN features

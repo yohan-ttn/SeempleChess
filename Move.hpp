@@ -10,6 +10,16 @@ DDDDDDAA|AAAAmmmm|ooooPPSS|S0000000
 */
 using Move = uint32_t;
 
+inline Move moveEncoder(int startSquare, int endSquare, int startPieceID, int endPieceID, int promotingTo, int type) {
+    Move moveOut = startSquare << 26;
+    moveOut |= endSquare << 20;
+    moveOut |= startPieceID << 16;
+    moveOut |= endPieceID << 12;
+    moveOut |= promotingTo << 10;
+    moveOut |= type << 7;
+    return moveOut;
+}
+
 inline int startSq(Move m) {
     int sq = (m >> 26) & 63ULL; 
     return sq;
